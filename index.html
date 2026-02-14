@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a0b2e">
+    <title>FNF News Hub - Notícias Friday Night Funkin'</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --fnf-blue: #00ffff;
+            --fnf-pink: #ff00ff;
+            --fnf-red: #ff0040;
+            --fnf-dark: #1a0b2e;
+            --fnf-darker: #0d0518;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--fnf-darker);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 0, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                var(--fnf-darker);
+        }
+        
+        .grid-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridScroll 10s linear infinite;
+        }
+        
+        @keyframes gridScroll {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .menu-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--fnf-blue);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        
+        .menu-btn:hover {
+            background: var(--fnf-blue);
+            box-shadow: 0 0 20px var(--fnf-blue);
+        }
+        
+        .menu-btn span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            transition: all 0.3s;
+        }
+        
+        .menu-btn.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+        
+        .menu-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .menu-btn.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+        
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--fnf-dark), var(--fnf-darker));
+            border-right: 3px solid var(--fnf-pink);
+            z-index: 999;
+            transition: left 0.3s ease;
+            padding-top: 100px;
+        }
+        
+        .side-menu.open {
+            left: 0;
+        }
+        
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .menu-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .menu-item {
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255, 0, 255, 0.2);
+            padding-left: 40px;
+        }
+        
+        .menu-item.active {
+            background: var(--fnf-pink);
+            border-left: 5px solid var(--fnf-blue);
+        }
+        
+        .menu-icon {
+            font-size: 1.5rem;
+        }
+        
+        .menu-text {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+        }
+        
+        header {
+            background: linear-gradient(180deg, rgba(26, 11, 46, 0.95), transparent);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--fnf-pink);
+        }
+        
+        .logo {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, var(--fnf-blue), var(--fnf-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: logoBounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes logoBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .subtitle {
+            margin-top: 10px;
+            color: var(--fnf-blue);
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .em-breve {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            text-align: center;
+        }
+        
+        .em-breve-icon {
+            font-size: 5rem;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .em-breve h2 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 2rem;
+            color: var(--fnf-pink);
+            margin-bottom: 20px;
+        }
+        
+        .update-timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--fnf-blue);
+            padding: 15px 25px;
+            border-radius: 10px;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+        
+        .timer-label {
+            font-size: 0.8rem;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+        
+        .timer-count {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            color: var(--fnf-blue);
+            margin-top: 5px;
+        }
+        
+        .update-btn {
+            margin-top: 10px;
+            padding: 8px 20px;
+            background: var(--fnf-pink);
+            border: none;
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .update-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px var(--fnf-pink);
+        }
+        
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .hero-news {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.1), rgba(0, 255, 255, 0.1));
+            border: 2px solid var(--fnf-pink);
+            border-radius: 20px;
+            padding: 0;
+            margin-bottom: 40px;
+            animation: heroPulse 4s ease-in-out infinite;
+            overflow: hidden;
+        }
+        
+        @keyframes heroPulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 0, 255, 0.3); }
+            50% { box-shadow: 0 0 60px rgba(0, 255, 255, 0.5); }
+        }
+        
+        .hero-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-bottom: 3px solid var(--fnf-pink);
+        }
+        
+        .hero-content {
+            padding: 30px;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            background: var(--fnf-red);
+            padding: 10px 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            margin-bottom: 20px;
+            animation: badgeShake 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes badgeShake {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+        
+        .hero-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px var(--fnf-blue);
+        }
+        
+        .hero-meta {
+            display: flex;
+            gap: 20px;
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .hero-excerpt {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .section-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            margin: 40px 0 30px;
+            padding-left: 20px;
+            border-left: 5px solid var(--fnf-blue);
+        }
+        
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        .news-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .news-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--fnf-blue);
+            box-shadow: 0 20px 40px rgba(0, 255, 255, 0.2);
+        }
+        
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 2px solid var(--fnf-blue);
+        }
+        
+        .card-content {
+            padding: 25px;
+        }
+        
+        .news-category {
+            display: inline-block;
+            padding: 5px 15px;
+            background: var(--fnf-blue);
+            color: var(--fnf-darker);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        
+        .news-category.vazamento { background: #ff0000; color: white; }
+        .news-category.update { background: var(--fnf-pink); }
+        .news-category.mod { background: #00ff00; color: black; }
+        .news-category.discussion { background: #ffff00; color: black; }
+        .news-category.art { background: #ff6600; }
+        
+        .news-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .news-date {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .news-excerpt {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        .news-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: var(--fnf-blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .news-link:hover {
+            color: var(--fnf-pink);
+            text-shadow: 0 0 10px var(--fnf-pink);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+        }
+        
+        .loading-text {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--fnf-blue);
+            animation: loadingBlink 1s infinite;
+        }
+        
+        @keyframes loadingBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        .error-box {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid var(--fnf-red);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .error-box h3 {
+            color: var(--fnf-red);
+            margin-bottom: 15px;
+        }
+        
+        .translate-badge {
+            display: inline-block;
+            background: rgba(0, 255, 0, 0.2);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 5px 10px;
+            font-size: 0.7rem;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid rgba(0, 255, 255, 0.2);
+            margin-top: 60px;
+        }
+        
+        @media (max-width: 768px) {
+            .logo { font-size: 1rem; }
+            .hero-title { font-size: 1rem; }
+            .hero-image { height: 200px; }
+            .update-timer { 
+                position: relative; 
+                top: 0; 
+                right: 0; 
+                margin: 20px auto;
+                width: fit-content;
+            }
+            .menu-btn { top: 10px; left: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="grid-lines"></div>
+    </div>
+    
+    <div class="menu-btn" onclick="toggleMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+    
+    <div class="menu-overlay" onclick="toggleMenu()"></div>
+    
+    <nav class="side-menu">
+        <div class="menu-item active" onclick="showSection('noticias')">
+            <span class="menu-icon">📰</span>
+            <span class="menu-text">NOTÍCIAS</span>
+        </div>
+        <div class="menu-item" onclick="showSection('vazamentos')">
+            <span class="menu-icon">🔥</span>
+            <span class="menu-text">VAZAMENTOS</span>
+        </div>
+        <div class="menu-item" onclick="showSection('mods')">
+            <span class="menu-icon">🎮</span>
+            <span class="menu-text">MODS</span>
+        </div>
+    </nav>
+    
+    <div class="update-timer">
+        <div class="timer-label">Próxima atualização:</div>
+        <div class="timer-count" id="timer">05:00</div>
+        <button class="update-btn" onclick="forceUpdate()">🔄 ATUALIZAR</button>
+    </div>
+    
+    <header>
+        <div class="logo">🎤 FNF NEWS HUB</div>
+        <div class="subtitle">Notícias Traduzidas em Tempo Real</div>
+    </header>
+    
+    <main>
+        <section id="noticias" class="content-section active">
+            <article class="hero-news" id="heroNews">
+                <div class="loading">
+                    <div class="loading-text">CARREGANDO...</div>
+                </div>
+            </article>
+            
+            <h2 class="section-title">📰 ÚLTIMAS NOTÍCIAS</h2>
+            <div class="news-grid" id="newsGrid">
+                <div class="loading">
+                    <div class="loading-text">CARREGANDO...</div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="vazamentos" class="content-section">
+            <h2 class="section-title">🔥 VAZAMENTOS & RUMORES</h2>
+            <div class="news-grid" id="leaksGrid">
+                <div class="loading">
+                    <div class="loading-text">CARREGANDO...</div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="mods" class="content-section">
+            <div class="em-breve">
+                <div class="em-breve-icon">🚧</div>
+                <h2>EM BREVE</h2>
+                <p>Lista completa de mods em desenvolvimento!</p>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <p style="color: #666; font-size: 0.9rem;">
+            Notícias traduzidas automaticamente do Reddit<br>
+            Atualiza a cada 5 minutos
+        </p>
+    </footer>
+    
+    <script>
+        // ==========================================
+        // MENU
+        // ==========================================
+        
+        function toggleMenu() {
+            document.querySelector('.menu-btn').classList.toggle('active');
+            document.querySelector('.side-menu').classList.toggle('open');
+            document.querySelector('.menu-overlay').classList.toggle('open');
+        }
+        
+        function showSection(sectionName) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            
+            document.getElementById(sectionName).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            toggleMenu();
+            
+            if (sectionName === 'noticias') fetchNews();
+            if (sectionName === 'vazamentos') fetchLeaks();
+        }
+        
+        // ==========================================
+        // TRADUÇÃO AUTOMÁTICA
+        // ==========================================
+        
+        const translations = {
+            // Títulos comuns
+            'leak': 'VAZAMENTO',
+            'leaks': 'VAZAMENTOS',
+            'rumor': 'RUMOR',
+            'update': 'ATUALIZAÇÃO',
+            'mod': 'MOD',
+            'week': 'SEMANA',
+            'new': 'NOVO',
+            'release': 'LANÇAMENTO',
+            'official': 'OFICIAL',
+            'trailer': 'TRAILER',
+            'teaser': 'PRÉVIA',
+            'gameplay': 'GAMEPLAY',
+            'song': 'MÚSICA',
+            'chart': 'CHART',
+            'charting': 'MAPEAMENTO',
+            'sprite': 'SPRITE',
+            'animation': 'ANIMAÇÃO',
+            'remix': 'REMIX',
+            'cover': 'VERSÃO',
+            'full week': 'SEMANA COMPLETA',
+            'demo': 'DEMONSTRAÇÃO',
+            'beta': 'BETA',
+            'alpha': 'ALFA',
+            'cancelled': 'CANCELADO',
+            'confirmed': 'CONFIRMADO',
+            'announced': 'ANUNCIADO',
+            
+            // Frases comuns
+            'is out': 'SAIU',
+            'is here': 'CHEGOU',
+            'coming soon': 'EM BREVE',
+            'work in progress': 'EM DESENVOLVIMENTO',
+            'now available': 'DISPONÍVEL AGORA',
+            'just released': 'RECÉM-LANÇADO',
+            'first look': 'PRIMEIRA OLHADA',
+            'sneak peek': 'ESPIadinha',
+            
+            // Termos técnicos
+            'chart': 'mapa de notas',
+            'charting': 'mapeamento',
+            'charted': 'mapeado',
+            'chart editor': 'editor de mapas',
+            'fnf': 'Friday Night Funkin\'',
+            'psych engine': 'Psych Engine',
+            'kade engine': 'Kade Engine',
+            'vanilla': 'original',
+            'base game': 'jogo base',
+            'modding': 'modificação',
+            'modder': 'modder',
+            
+            // Pessoas/cargos
+            'developer': 'desenvolvedor',
+            'dev': 'dev',
+            'artist': 'artista',
+            'musician': 'músico',
+            'charter': 'mapper',
+            'coder': 'programador',
+            'animator': 'animador',
+            
+            // Gírias FNF
+            'bop': 'maneiro',
+            'fire': 'foda',
+            'goated': 'lendário',
+            'mid': 'mediano',
+            'sick': 'doente (bom)',
+            'poggers': 'incrível',
+            'based': 'baseado',
+            'cringe': 'vergonha alheia'
+        };
+        
+        // Função de tradução simples
+        function translateText(text) {
+            if (!text) return 'Sem descrição disponível';
+            
+            let translated = text.toLowerCase();
+            
+            // Substitui palavras conhecidas
+            for (let [en, pt] of Object.entries(translations)) {
+                const regex = new RegExp(`\\b${en}\\b`, 'gi');
+                translated = translated.replace(regex, pt);
+            }
+            
+            // Capitaliza primeira letra
+            return translated.charAt(0).toUpperCase() + translated.slice(1);
+        }
+        
+        // Traduzir título mantendo sentido
+        function translateTitle(title) {
+            if (!title) return 'Sem título';
+            
+            // Primeiro traduz palavras específicas
+            let translated = title;
+            
+            const titleTranslations = {
+                'Leak': 'Vazamento',
+                'Leaks': 'Vazamentos',
+                'Rumor': 'Rumor',
+                'Update': 'Atualização',
+                'Mod': 'Mod',
+                'New': 'Novo',
+                'Week': 'Semana',
+                'Release': 'Lançamento',
+                'Official': 'Oficial',
+                'Trailer': 'Trailer',
+                'Teaser': 'Prévia',
+                'Gameplay': 'Gameplay',
+                'Song': 'Música',
+                'Chart': 'Chart',
+                'Sprite': 'Sprite',
+                'Animation': 'Animação',
+                'Remix': 'Remix',
+                'Cover': 'Versão',
+                'Demo': 'Demo',
+                'Beta': 'Beta',
+                'Alpha': 'Alfa',
+                'Cancelled': 'Cancelado',
+                'Confirmed': 'Confirmado',
+                'Announced': 'Anunciado',
+                'Full Week': 'Semana Completa',
+                'Work in Progress': 'Em Desenvolvimento',
+                'Coming Soon': 'Em Breve',
+                'Now Available': 'Disponível Agora',
+                'Just Released': 'Recém-Lançado',
+                'First Look': 'Primeira Olhada',
+                'Sneak Peek': 'Espiadinha',
+                'Is Out': 'Saiu',
+                'Is Here': 'Chegou',
+                'Psych Engine': 'Psych Engine',
+                'Kade Engine': 'Kade Engine',
+                'Base Game': 'Jogo Base',
+                'Vanilla': 'Original',
+                'Chart Editor': 'Editor de Charts',
+                'Modding': 'Modificação',
+                'Charting': 'Mapeamento',
+                'Charted': 'Mapeado',
+                'Developer': 'Desenvolvedor',
+                'Dev': 'Dev',
+                'Artist': 'Artista',
+                'Musician': 'Músico',
+                'Charter': 'Mapper',
+                'Coder': 'Programador',
+                'Animator': 'Animador'
+            };
+            
+            for (let [en, pt] of Object.entries(titleTranslations)) {
+                const regex = new RegExp(`\\b${en}\\b`, 'gi');
+                translated = translated.replace(regex, pt);
+            }
+            
+            return translated;
+        }
+        
+        // ==========================================
+        // CONFIGURAÇÕES E DADOS
+        // ==========================================
+        
+        let nextUpdate = 5 * 60;
+        let isUsingFallback = false;
+        
+        const defaultImages = [
+            'https://i.imgur.com/JqYeYnN.jpg',
+            'https://i.imgur.com/8mQhK4y.jpg',
+            'https://i.imgur.com/3QZQZKL.jpg',
+            'https://i.imgur.com/5Wv8ZgJ.jpg',
+            'https://i.imgur.com/2XrZzNj.jpg',
+            'https://i.imgur.com/9KjYhNf.jpg'
+        ];
+        
+        const categoryTranslations = {
+            'vazamento': 'VAZAMENTO',
+            'update': 'ATUALIZAÇÃO',
+            'mod': 'MOD',
+            'discussion': 'DISCUSSÃO',
+            'art': 'ARTE',
+            'official': 'OFICIAL'
+        };
+        
+        const fallbackNews = [
+            {
+                title: "Friday Night Funkin' continua em desenvolvimento ativo!",
+                excerpt: "O jogo indie de ritmo mais famoso do mundo continua recebendo atualizações constantes da comunidade e desenvolvedores oficiais.",
+                author: "Comunidade FNF",
+                date: new Date().toISOString(),
+                category: "update",
+                link: "https://www.reddit.com/r/FridayNightFunkin/",
+                image: "https://i.imgur.com/JqYeYnN.jpg"
+            },
+            {
+                title: "Psych Engine 0.7 - A melhor engine para mods",
+                excerpt: "A engine mais popular para criar mods de FNF recebeu melhorias significativas de performance e novas funcionalidades incríveis.",
+                author: "ShadowMario",
+                date: new Date(Date.now() - 3600000).toISOString(),
+                category: "mod",
+                link: "https://github.com/ShadowMario/FNF-PsychEngine",
+                image: "https://i.imgur.com/8mQhK4y.jpg"
+            },
+            {
+                title: "VS Impostor V4 - O maior mod de FNF?",
+                excerpt: "Mod de Among Us para Friday Night Funkin' chega à versão 4 com mais de 50 músicas e personagens jogáveis.",
+                author: "Equipe Impostor",
+                date: new Date(Date.now() - 7200000).toISOString(),
+                category: "mod",
+                link: "https://gamebanana.com/mods/55621",
+                image: "https://i.imgur.com/5Wv8ZgJ.jpg"
+            },
+            {
+                title: "Novo evento da comunidade: FNF Art Week",
+                excerpt: "Artistas de todo o mundo se unem para criar fanarts incríveis de Friday Night Funkin'. Participe você também!",
+                author: "r/FridayNightFunkin",
+                date: new Date(Date.now() - 10800000).toISOString(),
+                category: "art",
+                link: "https://www.reddit.com/r/FridayNightFunkin/",
+                image: "https://i.imgur.com/3QZQZKL.jpg"
+            },
+            {
+                title: "Speedrun de FNF ganha categoria oficial",
+                excerpt: "Jogadores competitivos agora podem registrar recordes oficiais de speedrun no site Speedrun.com.",
+                author: "FNF Competitive",
+                date: new Date(Date.now() - 14400000).toISOString(),
+                category: "discussion",
+                link: "https://www.speedrun.com/fnf",
+                image: "https://i.imgur.com/2XrZzNj.jpg"
+            },
+            {
+                title: "Músicas da Week 8 vazam na internet",
+                excerpt: "Supostos arquivos de áudio da tão esperada Week 8 apareceram em fóruns de discussão.",
+                author: "Data Miner",
+                date: new Date(Date.now() - 18000000).toISOString(),
+                category: "vazamento",
+                link: "https://www.reddit.com/r/FridayNightFunkin/",
+                image: "https://i.imgur.com/9KjYhNf.jpg"
+            }
+        ];
+        
+        const fallbackLeaks = [
+            {
+                title: "RUMOR: Nova semana em desenvolvimento?",
+                excerpt: "Supostos arquivos encontrados por data miners sugerem novo conteúdo oficial vindo por aí.",
+                author: "FNF Leaks",
+                date: new Date().toISOString(),
+                category: "vazamento",
+                link: "https://www.reddit.com/r/FridayNightFunkin/",
+                image: "https://i.imgur.com/5Wv8ZgJ.jpg"
+            },
+            {
+                title: "Possível novo personagem vazado em sprites",
+                excerpt: "Imagens não lançadas oficialmente aparecem em arquivos do jogo base.",
+                author: "Data Miner Pro",
+                date: new Date(Date.now() - 14400000).toISOString(),
+                category: "vazamento",
+                link: "https://www.reddit.com/r/FridayNightFunkin/",
+                image: "https://i.imgur.com/8mQhK4y.jpg"
+            },
+            {
+                title: "Colaboração secreta entre FNF e outro jogo?",
+                excerpt: "Desenvolvedores deixam pistas sobre possível crossover inesperado.",
+                author: "Investigador",
+                date: new Date(Date.now() - 28800000).toISOString(),
+                category: "vazamento",
+                link: "https://www.reddit.com/r/FridayNightFunkin/",
+                image: "https://i.imgur.com/JqYeYnN.jpg"
+            }
+        ];
+        
+        // ==========================================
+        // FUNÇÕES UTILITÁRIAS
+        // ==========================================
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        setInterval(() => {
+            document.getElementById('timer').textContent = formatTime(nextUpdate);
+            if (nextUpdate > 0) nextUpdate--;
+            else {
+                fetchNews();
+                nextUpdate = 5 * 60;
+            }
+        }, 1000);
+        
+        function detectCategory(title) {
+            const lower = title.toLowerCase();
+            if (lower.includes('leak') || lower.includes('vaz') || lower.includes('rumor') || lower.includes('spoiler')) return 'vazamento';
+            if (lower.includes('mod') || lower.includes('vs') || lower.includes('engine') || lower.includes('psych')) return 'mod';
+            if (lower.includes('art') || lower.includes('drawing') || lower.includes('sprite') || lower.includes('fanart')) return 'art';
+            if (lower.includes('update') || lower.includes('week') || lower.includes('novo') || lower.includes('lançamento')) return 'update';
+            return 'discussion';
+        }
+        
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = (now - date) / 1000;
+            
+            if (diff < 60) return 'Agora mesmo';
+            if (diff < 3600) return `Há ${Math.floor(diff / 60)} minutos`;
+            if (diff < 7200) return 'Há 1 hora';
+            if (diff < 86400) return `Há ${Math.floor(diff / 3600)} horas`;
+            if (diff < 172800) return 'Ontem';
+            return `Há ${Math.floor(diff / 86400)} dias`;
+        }
+        
+        function getImageFromPost(post, index) {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = post.description || '';
+            const img = tempDiv.querySelector('img');
+            
+            if (img && img.src) {
+                return img.src;
+            }
+            
+            return defaultImages[index % defaultImages.length];
+        }
+        
+        function translateCategory(cat) {
+            return categoryTranslations[cat] || cat.toUpperCase();
+        }
+        
+        // ==========================================
+        // RENDERIZAÇÃO
+        // ==========================================
+        
+        function createHeroCard(item, isFallback, isTranslated) {
+            return `
+                <img src="${item.image}" alt="${item.title}" class="hero-image" onerror="this.src='${defaultImages[0]}'">
+                <div class="hero-content">
+                    ${isTranslated ? '<span class="translate-badge">🌐 TRADUZIDO DO INGLÊS</span>' : ''}
+                    <span class="hero-badge">🔥 ${isFallback ? 'DESTAQUE' : 'DO REDDIT'}</span>
+                    <h1 class="hero-title">${item.title}</h1>
+                    <div class="hero-meta">
+                        <span>📅 ${formatDate(item.date)}</span>
+                        <span>👤 ${item.author}</span>
+                        <span>🏷️ ${translateCategory(item.category)}</span>
+                    </div>
+                    <p class="hero-excerpt">${item.excerpt}</p>
+                    <a href="${item.link}" target="_blank" class="news-link">→ Ver publicação completa</a>
+                    ${isFallback ? '<p style="color: orange; margin-top: 15px; font-size: 0.8rem;">⚠️ Modo offline - Servidor indisponível</p>' : ''}
+                </div>
+            `;
+        }
+        
+        function createCard(item, index, isTranslated) {
+            return `
+                <div class="news-card">
+                    <img src="${item.image}" alt="${item.title}" class="card-image" onerror="this.src='${defaultImages[index % defaultImages.length]}'">
+                    <div class="card-content">
+                        ${isTranslated ? '<span class="translate-badge">🌐 TRADUZIDO</span>' : ''}
+                        <span class="news-category ${item.category}">${translateCategory(item.category)}</span>
+                        <h3 class="news-title">${item.title}</h3>
+                        <div class="news-date">🕐 ${formatDate(item.date)} | 👤 ${item.author}</div>
+                        <p class="news-excerpt">${item.excerpt}</p>
+                        <a href="${item.link}" target="_blank" class="news-link">→ Ler mais</a>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // ==========================================
+        // BUSCAR E TRADUZIR
+        // ==========================================
+        
+        async function fetchNews() {
+            try {
+                console.log('🔄 Buscando do Reddit...');
+                
+                const response = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.reddit.com/r/FridayNightFunkin/.rss');
+                
+                if (!response.ok) throw new Error('Falha na conexão');
+                
+                const data = await response.json();
+                
+                if (data.status !== 'ok' || !data.items || data.items.length === 0) {
+                    throw new Error('Dados inválidos');
+                }
+                
+                isUsingFallback = false;
+                const posts = data.items.slice(0, 7);
+                
+                // Processa e traduz posts do Reddit
+                const heroPost = posts[0];
+                const heroItem = {
+                    title: translateTitle(heroPost.title),
+                    excerpt: translateText(heroPost.description ? heroPost.description.replace(/<[^>]*>/g, '').substring(0, 200) : 'Sem descrição'),
+                    author: heroPost.author || 'Anônimo',
+                    date: heroPost.pubDate,
+                    category: detectCategory(heroPost.title),
+                    link: heroPost.link,
+                    image: getImageFromPost(heroPost, 0)
+                };
+                
+                const otherItems = posts.slice(1).map((post, idx) => ({
+                    title: translateTitle(post.title),
+                    excerpt: translateText(post.description ? post.description.replace(/<[^>]*>/g, '').substring(0, 150) : 'Sem descrição'),
+                    author: post.author || 'Anônimo',
+                    date: post.pubDate,
+                    category: detectCategory(post.title),
+                    link: post.link,
+                    image: getImageFromPost(post, idx + 1)
+                }));
+                
+                document.getElementById('heroNews').innerHTML = createHeroCard(heroItem, false, true);
+                document.getElementById('newsGrid').innerHTML = otherItems.map((item, idx) => createCard(item, idx, true)).join('');
+                
+                showToast('✅ Notícias traduzidas do Reddit!');
+                
+            } catch (error) {
+                console.log('❌ Erro:', error);
+                useFallbackNews();
+            }
+        }
+        
+        function useFallbackNews() {
+            isUsingFallback = true;
+            const hero = fallbackNews[0];
+            const others = fallbackNews.slice(1);
+            
+            document.getElementById('heroNews').innerHTML = createHeroCard(hero, true, false);
+            document.getElementById('newsGrid').innerHTML = others.map((item, idx) => createCard(item, idx, false)).join('');
+            
+            showToast('⚠️ Usando modo offline');
+        }
+        
+        async function fetchLeaks() {
+            try {
+                const response = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.reddit.com/r/FridayNightFunkin/.rss');
+                const data = await response.json();
+                
+                if (data.status !== 'ok') throw new Error('Falhou');
+                
+                const posts = data.items.filter(post => {
+                    const title = post.title.toLowerCase();
+                    return title.includes('leak') || title.includes('vaz') || title.includes('rumor') || 
+                           title.includes('spoiler') || title.includes('datamine');
+                }).slice(0, 6);
+                
+                if (posts.length === 0) {
+                    useFallbackLeaks();
+                    return;
+                }
+                
+                const leakItems = posts.map((post, idx) => ({
+                    title: translateTitle(post.title),
+                    excerpt: translateText(post.description ? post.description.replace(/<[^>]*>/g, '').substring(0, 150) : 'Sem descrição'),
+                    author: post.author || 'Anônimo',
+                    date: post.pubDate,
+                    category: 'vazamento',
+                    link: post.link,
+                    image: getImageFromPost(post, idx)
+                }));
+                
+                document.getElementById('leaksGrid').innerHTML = leakItems.map((item, idx) => createCard(item, idx, true)).join('');
+                
+            } catch (error) {
+                useFallbackLeaks();
+            }
+        }
+        
+        function useFallbackLeaks() {
+            document.getElementById('leaksGrid').innerHTML = fallbackLeaks.map((item, idx) => createCard(item, idx, false)).join('');
+        }
+        
+        function forceUpdate() {
+            nextUpdate = 5 * 60;
+            fetchNews();
+            showToast('🔄 Atualizando...');
+        }
+        
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--fnf-pink);
+                color: white;
+                padding: 15px 30px;
+                border-radius: 10px;
+                font-family: 'Press Start 2P', cursive;
+                font-size: 0.8rem;
+                z-index: 1000;
+                animation: slideUp 0.3s;
+            `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        // Iniciar
+        fetchNews();
+    </script>
+</body>
+</html>
+
